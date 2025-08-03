@@ -1,7 +1,9 @@
 {
 	"name": "etl-worker",
-	"version": "0.0.0",
+	"version": "1.0.0",
+	"description": "ETL worker for Roam Ready Activities",
 	"private": true,
+	"main": "src/index.ts",
 	"scripts": {
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev",

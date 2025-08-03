@@ -7,15 +7,27 @@
 	"name": "etl-worker",
 	"main": "src/index.ts",
 	"compatibility_date": "2025-08-03",
-	"compatibility_flags": [
-		"global_fetch_strictly_public"
-	],
+	"compatibility_flags": ["global_fetch_strictly_public"],
 	"assets": {
 		"directory": "./public"
 	},
 	"observability": {
 		"enabled": true
-	}
+	},
+	"triggers": {
+		"crons": ["*/15 * * * *"]
+	},
+	"vars": {
+		"API_BASE_URL": "https://sp-globalnomad-api.vercel.app/15-1/"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "ACTIVITIES_DATA",
+			"id": "84733d2c9d5545c79ebd368c424641e0",
+			"preview_id": "37ef180afe7346b7a5dff947941bb4d9"
+		}
+	]
+
 	/**
 	 * Smart Placement
 	 * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
