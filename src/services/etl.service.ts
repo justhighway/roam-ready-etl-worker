@@ -63,27 +63,70 @@ export class ETLServiceImpl implements ETLService {
 		const activities = activitiesResponse.activities || [];
 		console.log('Fetching detailed info for', activities.length, 'activities');
 
-		// 병렬로 상세 정보 가져오기 (성능 최적화)
-		const promises = activities.map(async (activity: any) => {
+		const detailedActivities: DetailedActivity[] = [];
+
+		// 순차적으로 처리하여 안정성 확보 (병렬 처리 대신)
+		for (const activity of activities) {
 			try {
 				console.log('Fetching details for activity ID:', activity.id);
-				const response = await fetch(`${this.apiBaseUrl}/activities/${activity.id}`);
+				const response = await fetch(`${this.apiBaseUrl}/activities/${activity.id}`, {
+					headers: {
+						Accept: 'application/json',
+					},
+				});
+
 				if (response.ok) {
 					const detailedActivity = await response.json();
 					console.log('Successfully fetched activity:', activity.id);
-					return detailedActivity;
+					detailedActivities.push(detailedActivity);
 				} else {
 					console.error(`Failed to fetch activity ${activity.id}, status:`, response.status);
+					// 기본 정보라도 포함시키기
+					const fallbackActivity: DetailedActivity = {
+						id: activity.id,
+						userId: activity.userId,
+						title: activity.title,
+						description: activity.description,
+						category: activity.category,
+						price: activity.price,
+						address: activity.address,
+						bannerImageUrl: activity.bannerImageUrl,
+						rating: activity.rating,
+						reviewCount: activity.reviewCount,
+						createdAt: activity.createdAt,
+						updatedAt: activity.updatedAt,
+						subImages: [],
+						schedules: [],
+					};
+					detailedActivities.push(fallbackActivity);
 				}
 			} catch (error) {
 				console.error(`Failed to fetch activity ${activity.id}:`, error);
+				// 에러가 발생해도 기본 정보라도 포함시키기
+				const fallbackActivity: DetailedActivity = {
+					id: activity.id,
+					userId: activity.userId,
+					title: activity.title,
+					description: activity.description,
+					category: activity.category,
+					price: activity.price,
+					address: activity.address,
+					bannerImageUrl: activity.bannerImageUrl,
+					rating: activity.rating,
+					reviewCount: activity.reviewCount,
+					createdAt: activity.createdAt,
+					updatedAt: activity.updatedAt,
+					subImages: [],
+					schedules: [],
+				};
+				detailedActivities.push(fallbackActivity);
 			}
-			return null;
-		});
 
-		const results = await Promise.all(promises);
-		const validResults = results.filter(Boolean);
-		console.log('Successfully fetched detailed info for', validResults.length, 'activities');
-		return validResults;
+			// 요청 간 간격을 두어 서버 부하 방지
+			await new Promise((resolve) => setTimeout(resolve, 100));
+		}
+
+		console.log('Successfully fetched detailed info for', detailedActivities.length, 'activities');
+		return detailedActivities;
 	}
 }
